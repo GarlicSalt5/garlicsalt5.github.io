@@ -20,13 +20,18 @@ assets/
 
 ## Where it's hosted
 
-Live at **https://garlicsalt5.github.io/**, published by GitHub Pages from the `main` branch of
+Live at **https://ivanpreston.me/**, published by GitHub Pages from the `main` branch of
 this repository (**Settings → Pages → Deploy from a branch → `main`, `/ (root)`**).
-Every commit to `main` goes live a minute or two later.
+Every commit to `main` goes live a minute or two later. The old address,
+https://garlicsalt5.github.io/, redirects here.
+
+The custom domain is set in **Settings → Pages → Custom domain**, which stores it in the
+`CNAME` file, so don't delete that file. The domain's DNS records are managed at Namecheap
+(**Domain List → Manage → Advanced DNS**).
 
 The share-card addresses (`og:url`, `og:image`) in `index.html` and `project.html` point at
-https://garlicsalt5.github.io/. If the address ever changes (for example to a custom domain),
-update them so LinkedIn and Slack still show the preview card.
+https://ivanpreston.me/. If the address ever changes, update them so LinkedIn and Slack still
+show the preview card.
 
 ## Preview on your computer
 
