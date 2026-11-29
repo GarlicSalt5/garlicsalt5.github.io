@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Ivan Preston</title>
+  <meta name="robots" content="noindex">
+  <style>
+    /* Self-contained on purpose: GitHub Pages serves this file at any missing
+       address, where relative links to the stylesheet would break. */
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background-color: #060A0F;
+      background-image:
+        linear-gradient(rgba(59,224,242,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,224,242,.06) 1px, transparent 1px);
+      background-size: 88px 88px;
+      background-position: center;
+      color: #E7EEF5;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    main {
+      max-width: 520px;
+      padding: 36px 36px 32px;
+      border-radius: 18px;
+      border: 1px solid rgba(148,178,208,.22);
+      background: #0D141C;
+      box-shadow: 0 40px 90px -30px rgba(0,0,0,.9);
+    }
+    svg { display: block; margin-bottom: 22px; }
+    h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
+    p { margin: 0 0 24px; font-size: 17px; line-height: 1.55; color: #AEBBC8; }
+    a {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 11px;
+      background: #3BE0F2;
+      color: #031017;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:hover { background: #6BE9F7; box-shadow: 0 0 24px rgba(59,224,242,.35); }
+    a:focus-visible { outline: 2px solid #3BE0F2; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- an open switch: nothing is connected at this address -->
+    <svg width="132" height="40" viewBox="0 0 132 40" aria-hidden="true">
+      <path d="M2 28h36" stroke="#3BE0F2" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #3BE0F2)"/>
+      <circle cx="42" cy="28" r="5" fill="#0D141C" stroke="#E7EEF5" stroke-width="3"/>
+      <path d="M46 25 86 8" stroke="#E7EEF5" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="90" cy="28" r="5" fill="#0D141C" stroke="#E7EEF5" stroke-width="3"/>
+      <path d="M94 28h36" stroke="#3A4756" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h1>Open circuit</h1>
+    <p>Nothing is connected at this address. The page may have moved, or the link has a typo.</p>
+    <a id="home" href="/">Go to the home page</a>
+  </main>
+  <script>
+    // Works for both kinds of GitHub Pages sites: username.github.io (root)
+    // and username.github.io/repository-name/ (project site).
+    (function () {
+      var seg = location.pathname.split("/")[1];
+      if (!seg || seg.indexOf(".") > -1) return;
+      fetch("/" + seg + "/content.js", { method: "HEAD" })
+        .then(function (r) { if (r.ok) document.getElementById("home").href = "/" + seg + "/"; })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
