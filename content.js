@@ -31,49 +31,41 @@ window.SITE = {
     status: "Open to engineering internships"   // "" hides the green status light
   },
 
+  // The first screen: status light, name, one-line pitch, then degree, school,
+  // graduation date and location (pulled from "person"), buttons, and the skills
+  // marked top: true below.
   hero: {
     greeting: "Hi, I'm",
-    tagline: "I like to build things and feel like Iron Man.",
-    statement: "Electrical engineering student at the University of Missouri, graduating May 2029. I build systems end to end: the circuit, the firmware and the AI interface on top.",
-    // This project's "howItWorks" steps are wired across the top of the home page.
-    featuredProject: "voice-monitor"
+    statement: "I build systems end to end: the circuit, the firmware and the AI interface on top."
   },
 
   about: {
     paragraphs: [
-      "I'm an electrical engineering student at Mizzou. My latest project, a [voice-controlled temperature and humidity monitor](project.html?id=voice-monitor), took me from breadboard wiring and C++ on a microcontroller to serial communication, Linux and a locally hosted LLM. I built and debugged every layer myself.",
-      "Alongside classes, I'm a research assistant at Mizzou's Center for Medical Epidemiology & Population Health, where I collect sensitive health data under strict confidentiality protocols. I also co-founded [Tiger Drywall Repair](project.html?id=tiger-drywall), where I lead sales and client relations, and I'm vice president of Mizzou's chapter of the [Society of Hispanic Professional Engineers](project.html?id=shpe-mizzou).",
+      "I like to build things and feel like Iron Man. My latest project, a [voice-controlled temperature and humidity monitor](project.html?id=voice-monitor), took me from breadboard wiring and C++ on a microcontroller to serial communication, Linux and a locally hosted LLM, and I built and debugged every layer myself.",
       "Before college I spent two years presenting to audiences of every size, as a preacher, a volunteer magician at city events, and a speech and debate competitor. That's where I learned to adapt a presentation to any room. In my spare time I still perform magic tricks, play video games and practice guitar."
-    ],
-    facts: [
-      { label: "Studying",   value: "B.S. Electrical Engineering" },
-      { label: "School",     value: "University of Missouri, Columbia" },
-      { label: "Graduating", value: "May 2029 (expected)" },
-      { label: "Based in",   value: "Columbia, Missouri" },
-      { label: "Coursework", value: "Algorithm Design & Programming, Computational Thinking, Calculus I & II" },
-      { label: "Member of",  value: "IEEE; SHPE Mizzou (Vice President)" }
     ]
   },
 
-  /* Skills: add projects: ["project-id"] to show where a skill was used.
-     Skills tied to a project get a filled "plugged-in" marker on the page. */
+  /* Skills: projects: ["project-id"] lights the skill up and links the project.
+     top: true puts the skill in the keyword row on the first screen (keep it to
+     about 8); short: is the label used there. */
   skills: [
     { group: "Programming", items: [
-      { name: "Python" },
-      { name: "C" },
-      { name: "C++ (embedded, Arduino)", projects: ["voice-monitor"] }
+      { name: "Python", top: true },
+      { name: "C", top: true },
+      { name: "C++ (embedded, Arduino)", short: "C++ (embedded)", top: true, projects: ["voice-monitor"] }
     ]},
     { group: "Hardware", items: [
-      { name: "Arduino", projects: ["voice-monitor"] },
-      { name: "Raspberry Pi" },
+      { name: "Arduino", top: true, projects: ["voice-monitor"] },
+      { name: "Raspberry Pi", top: true },
       { name: "Breadboarding", projects: ["voice-monitor"] },
       { name: "Sensor integration", projects: ["voice-monitor"] },
       { name: "Serial communication", projects: ["voice-monitor"] }
     ]},
     { group: "Tools", items: [
-      { name: "MATLAB" },
-      { name: "Linux", projects: ["voice-monitor"] },
-      { name: "Ollama (local LLMs)", projects: ["voice-monitor"] },
+      { name: "MATLAB", top: true },
+      { name: "Linux", top: true, projects: ["voice-monitor"] },
+      { name: "Ollama (local LLMs)", short: "Local LLMs (Ollama)", top: true, projects: ["voice-monitor"] },
       { name: "Excel, Word, PowerPoint" }
     ]},
     { group: "Professional", items: [
@@ -230,6 +222,7 @@ window.SITE = {
       {
         role: "Team Member",
         org: "Panera Bread",
+        more: true,              // more: true tucks a role under "More experience"
         when: "Jul 2026 – Present",
         type: "Work",
         points: [
@@ -254,6 +247,7 @@ window.SITE = {
       {
         role: "Volunteer Magician",
         org: "City of Bolivar",
+        more: true,
         when: "Aug 2022 – Apr 2024",
         type: "Community",
         points: [
@@ -263,6 +257,7 @@ window.SITE = {
       {
         role: "Preacher",
         org: "Bolivar Church of Christ",
+        more: true,
         when: "Jan 2022 – Jan 2024",
         type: "Community",
         points: [

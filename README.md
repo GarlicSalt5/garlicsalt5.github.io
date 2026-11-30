@@ -4,7 +4,7 @@ A static site for GitHub Pages. No build step, no frameworks: plain HTML, CSS an
 Every word, link and file on the site lives in **`content.js`**.
 
 ```
-index.html          home: intro, about, work, skills, experience, contact
+index.html          home: intro, work, skills, experience, about, contact
 project.html        one template for every project page (project.html?id=voice-monitor)
 404.html            "open circuit" page for broken links
 content.js          ← the only file you edit
@@ -70,8 +70,14 @@ It shows up on the home page and gets its own page automatically. To make it the
 project, move it to the top of the list. Generated dark breadboard covers appear until you set
 `cover: { src: "assets/projects/<id>/cover.jpg", alt: "…" }`.
 
-**The animated signal chain** at the top of the home page comes from the `howItWorks` steps of
-the project named in `hero.featuredProject`.
+**First-screen keywords:** add `top: true` to a skill to show it in the keyword row under your
+name (keep it to about 8). `short:` sets a shorter label for that row.
+
+**Long experience lists:** add `more: true` to a role to tuck it under "More experience" on the
+home page. Roles linked to a project page show two bullets on the home page; the full list is on
+that page.
+
+**The animated signal chain** on a project page comes from that project's `howItWorks` steps.
 
 ## What helps with recruiters
 

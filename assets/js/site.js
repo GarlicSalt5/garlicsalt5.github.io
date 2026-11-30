@@ -377,14 +377,18 @@
   }
 
   /* ------------------------------------------------------------- header -- */
+  // Section order follows a recruiter's scan: proof of work first, then the
+  // skills behind it, experience, and personality last. The nav mirrors it.
+  const SECTIONS = [["work", "Work"], ["skills", "Skills"], ["experience", "Experience"], ["about", "About"], ["contact", "Contact"]];
+  const num = (id) => "0" + (SECTIONS.findIndex(([s]) => s === id) + 1);
+
   function renderHeader(page) {
     const home = page === "home" ? "" : "index.html";
-    const links = [["about", "About"], ["work", "Work"], ["skills", "Skills"], ["experience", "Experience"], ["contact", "Contact"]];
     return `<div class="wrap header-inner">
       <a class="brand" href="${home || "#top"}">${brandMark()}<span class="brand-name">${esc(P.name)}</span></a>
-      <nav class="nav" aria-label="Sections">${links.map(([id, label], i) => `<a href="${home}#${id}" data-nav="${id}"><span class="nav-i" aria-hidden="true">0${i + 1}</span>${label}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Sections">${SECTIONS.map(([id, label], i) => `<a href="${home}#${id}" data-nav="${id}"><span class="nav-i" aria-hidden="true">0${i + 1}</span>${label}</a>`).join("")}</nav>
       <div class="header-actions">
-        ${P.email ? `<button class="btn btn-quiet btn-small btn-email" type="button" data-contact>${icon("mail")}Email</button>` : ""}
+        ${P.email ? `<button class="btn btn-quiet btn-small btn-tight" type="button" data-contact>${icon("mail")}Email</button>` : ""}
         ${P.resume ? `<a class="btn btn-primary btn-small" href="${esc(P.resume)}" target="_blank" rel="noopener">${icon("file")}Résumé</a>` : ""}
       </div>
     </div>`;
@@ -399,81 +403,52 @@
     </div>`;
   }
 
-  function renderDock() {
-    return `<nav class="dock" aria-label="Quick contact">
-      <button type="button" data-contact>${icon("mail")}Email</button>
-      ${P.linkedin ? `<a href="${esc(P.linkedin)}" target="_blank" rel="noopener">${icon("id")}LinkedIn</a>` : (P.phone ? `<a href="tel:${esc(P.phone.replace(/[^\d+]/g, ""))}">${icon("phone")}Call</a>` : "")}
-      ${P.resume ? `<a href="${esc(P.resume)}" target="_blank" rel="noopener">${icon("file")}Résumé</a>` : ""}
-    </nav>`;
-  }
-
   function contactButtons(opts) {
     const o = opts || {};
     return `
       ${o.copy ? `<button class="btn btn-primary" type="button" data-copy="${esc(P.email)}" data-copy-msg="Email address copied">${icon("copy")}Copy email</button>` : `<button class="btn btn-primary" type="button" data-contact${o.subject ? ` data-subject="${esc(o.subject)}"` : ""}>${icon("mail")}Email me</button>`}
       ${P.linkedin ? `<a class="btn btn-secondary" href="${esc(P.linkedin)}" target="_blank" rel="noopener">${icon("id")}LinkedIn</a>` : ""}
       ${P.github ? `<a class="btn btn-secondary" href="${esc(P.github)}" target="_blank" rel="noopener">${icon("code")}GitHub</a>` : ""}
-      ${P.resume ? `<a class="btn btn-secondary" href="${esc(P.resume)}" download>${icon("download")}Download résumé</a>` : ""}
-      ${o.social && P.youtube ? `<a class="btn btn-secondary" href="${esc(P.youtube)}" target="_blank" rel="noopener">${icon("play")}YouTube</a>` : ""}
-      ${o.phone && P.phone ? `<a class="btn btn-secondary" href="tel:${esc(P.phone.replace(/[^\d+]/g, ""))}">${icon("phone")}${esc(P.phone)}</a>` : ""}`;
+      ${P.resume ? `<a class="btn btn-secondary" href="${esc(P.resume)}" download>${icon("download")}Download résumé</a>` : ""}`;
   }
 
   /* --------------------------------------------------------------- home -- */
   function renderHome() {
     const H = S.hero || {};
-    const fp = findProject(H.featuredProject);
-    const steps = fp && fp.howItWorks && fp.howItWorks.length ? fp.howItWorks : null;
+    // the first screen carries what recruiters check first: name, role,
+    // school, graduation date, availability and keyword skills
+    const facts = [P.degree, P.school, P.graduation ? `Graduating ${P.graduation}` : "", P.location].filter(Boolean);
+    const keywords = (S.skills || []).flatMap((g) => g.items).filter((i) => i.top).map((i) => i.short || i.name);
 
     const hero = `
       <div class="screen">
         <div class="scope" aria-hidden="true"></div>
         <div class="wrap hero-grid">
           <div class="hero-copy">
+            ${P.status ? `<p class="status"><span class="led" aria-hidden="true"></span>${esc(P.status)}</p>` : ""}
             ${H.greeting ? `<p class="hero-pre">${esc(H.greeting)}</p>` : ""}
             <h1 class="hero-name">${esc(P.name)}<span class="hero-led" aria-hidden="true"></span></h1>
-            <div class="hero-sub">
-              ${H.tagline ? `<p class="hero-tagline">${md(H.tagline)}</p>` : ""}
-              ${H.statement ? `<p class="hero-statement">${md(H.statement)}</p>` : ""}
-            </div>
-            <div class="hero-actions" data-dock-hide>
+            ${H.statement ? `<p class="hero-statement">${md(H.statement)}</p>` : ""}
+            ${facts.length ? `<ul class="hero-facts" aria-label="At a glance">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+            <div class="hero-actions">
               ${P.resume ? `<a class="btn btn-primary" href="${esc(P.resume)}" download>${icon("download")}Download résumé</a>` : ""}
               ${P.email ? `<button class="btn btn-secondary" type="button" data-contact>${icon("mail")}Email me</button>` : ""}
               ${P.linkedin ? `<a class="btn btn-secondary" href="${esc(P.linkedin)}" target="_blank" rel="noopener">${icon("id")}LinkedIn</a>` : ""}
               ${P.github ? `<a class="btn btn-secondary" href="${esc(P.github)}" target="_blank" rel="noopener">${icon("code")}GitHub</a>` : ""}
-              ${P.status ? `<span class="status"><span class="led" aria-hidden="true"></span>${esc(P.status)}</span>` : ""}
             </div>
+            ${keywords.length ? `<ul class="hero-skills" aria-label="Core skills">${keywords.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}
           </div>
           ${P.photo ? `<figure class="hero-photo">
             <div class="hero-photo-img"><img src="${esc(P.photo)}" alt="Portrait of ${esc(P.name)}" width="960" height="1200" fetchpriority="high"></div>
-            <figcaption><span>${esc(P.school || "")}</span>${P.graduation ? `<span>Class of ${esc(String(P.graduation).split(" ").pop())}</span>` : ""}</figcaption>
           </figure>` : ""}
         </div>
         <div class="trace" aria-hidden="true"><svg focusable="false"></svg></div>
-      </div>
-      ${steps ? `
-      <div class="wrap chain-wrap">
-        <div class="chain-head"><h2 class="chain-label"><b>Latest build:</b> ${esc(fp.title)}</h2></div>
-        <div class="chain" data-chain="${esc(fp.id)}"></div>
-        <div class="chain-caption">
-          <p>${md(fp.chainCaption || `How my ${fp.title.toLowerCase()} works.`)}</p>
-          <a class="text-link" href="${projectUrl(fp.id)}">Read the case study</a>
-          ${reduceMotion ? "" : `<button class="replay" type="button" data-replay="${esc(fp.id)}">${icon("replay")}Replay the signal</button>`}
-        </div>
-      </div>` : ""}`;
-
-    const A = S.about || {};
-    const about = `<div class="wrap">
-      ${head("01", "About")}
-      <div class="about-grid">
-        <div class="about-copy">${(A.paragraphs || []).map((t) => `<p>${md(t)}</p>`).join("")}</div>
-        ${A.facts && A.facts.length ? `<dl class="facts">${A.facts.map((f) => `<div class="fact"><dt>${esc(f.label)}</dt><dd>${md(f.value)}</dd></div>`).join("")}</dl>` : ""}
-      </div>
-    </div>`;
+      </div>`;
 
     const projects = S.projects || [];
     const [lead, ...rest] = projects;
     const work = `<div class="wrap">
-      ${head("02", "Selected work", `<p class="section-note">Open any project for the full write-up.</p>`)}
+      ${head(num("work"), "Selected work", `<p class="section-note">Open any project for the full write-up.</p>`)}
       ${lead ? `<a class="feature" href="${projectUrl(lead.id)}">
         <div class="cover">${coverHTML(lead, { decorative: true })}</div>
         <div>
@@ -487,75 +462,101 @@
       ${rest.length ? `<div class="tiles">${rest.map((p) => `
         <a class="tile" href="${projectUrl(p.id)}">
           <div class="cover">${coverHTML(p, { decorative: true })}</div>
-          <div class="work-meta"><span class="type" data-wire="${wireFor(p.type)}">${esc(p.type)}</span><span class="type-when">${esc(p.when)}</span></div>
-          <h3 class="tile-title">${esc(p.title)}</h3>
-          <p class="tile-summary">${md(p.summary, { links: false })}</p>
+          <div class="tile-body">
+            <div class="work-meta"><span class="type" data-wire="${wireFor(p.type)}">${esc(p.type)}</span><span class="type-when">${esc(p.when)}</span></div>
+            <h3 class="tile-title">${esc(p.title)}</h3>
+            <p class="tile-summary">${md(p.summary, { links: false })}</p>
+          </div>
         </a>`).join("")}</div>` : ""}
     </div>`;
 
     const skills = `<div class="wrap">
-      ${head("03", "Skills", `<p class="legend"><span class="skill-hole" aria-hidden="true"></span>Lit: used in a project on this site</p>`)}
-      <div class="skills-grid">${(S.skills || []).map((g) => `
-        <div class="skill-group">
-          <h3>${esc(g.group)}</h3>
-          <ul class="skill-list">${g.items.map(skillItem).join("")}</ul>
-        </div>`).join("")}
-      </div>
+      ${head(num("skills"), "Skills", `<p class="legend"><span class="chip-dot" aria-hidden="true"></span>Lit: used in a project on this site</p>`)}
+      <div class="skills-grid">${(S.skills || []).map(skillGroup).join("")}</div>
     </div>`;
 
     const E = S.education;
+    const groups = S.experience || [];
+    const more = groups.flatMap((g) => g.items.filter((x) => x.more));
     const experience = `<div class="wrap">
-      ${head("04", "Experience", P.resume ? `<a class="text-link" href="${esc(P.resume)}" target="_blank" rel="noopener">View the full résumé (PDF)</a>` : "")}
+      ${head(num("experience"), "Experience", P.resume ? `<a class="text-link" href="${esc(P.resume)}" target="_blank" rel="noopener">View the full résumé (PDF)</a>` : "")}
       ${E ? `<div class="xp-group"><h3 class="xp-group-title">Education</h3><ul class="timeline">${xpItem({
         role: E.degree, org: E.school, when: E.when, type: "Education",
         points: E.coursework && E.coursework.length ? [`Relevant coursework: ${E.coursework.join(", ")}`] : []
       })}</ul></div>` : ""}
-      ${(S.experience || []).map((g) => `<div class="xp-group"><h3 class="xp-group-title">${esc(g.group)}</h3><ul class="timeline">${g.items.map(xpItem).join("")}</ul></div>`).join("")}
+      ${groups.map((g) => {
+        const items = g.items.filter((x) => !x.more);
+        return items.length ? `<div class="xp-group"><h3 class="xp-group-title">${esc(g.group)}</h3><ul class="timeline">${items.map((x) => xpItem(x, true)).join("")}</ul></div>` : "";
+      }).join("")}
+      ${more.length ? `<details class="xp-more">
+        <summary><span class="xp-more-label">More experience</span><span class="xp-more-roles">${more.map((x) => esc(x.role)).join(", ")}</span></summary>
+        <ul class="timeline">${more.map((x) => xpItem(x)).join("")}</ul>
+      </details>` : ""}
       ${S.honors && S.honors.length ? `<div class="honors-wrap"><h3 class="honors-title">Honors and affiliations</h3><ul class="honors">${S.honors.map((h) => `<li class="honor">${esc(h)}</li>`).join("")}</ul></div>` : ""}
     </div>`;
 
+    const A = S.about || {};
+    const about = `<div class="wrap">
+      ${head(num("about"), "About")}
+      <div class="about-copy">${(A.paragraphs || []).map((t) => `<p>${md(t)}</p>`).join("")}</div>
+    </div>`;
+
     const C = S.contact || {};
+    const extras = [
+      P.phone ? `<a href="tel:${esc(P.phone.replace(/[^\d+]/g, ""))}">${esc(P.phone)}</a>` : "",
+      P.youtube ? `<a href="${esc(P.youtube)}" target="_blank" rel="noopener">Magic on YouTube</a>` : ""
+    ].filter(Boolean);
     const contact = `<div class="wrap">
-      ${head("05", "Contact")}
+      ${head(num("contact"), "Contact")}
       ${C.lead ? `<p class="contact-lead">${md(C.lead)}</p>` : ""}
       <button class="email-big" type="button" data-contact aria-label="Email ${esc(P.email)}">${esc(P.email)}</button>
-      <div class="contact-actions" data-dock-hide>${contactButtons({ copy: true, phone: true, social: true })}</div>
+      <div class="contact-actions">${contactButtons({ copy: true })}</div>
+      ${extras.length ? `<p class="contact-extra">${extras.join('<span class="sep" aria-hidden="true">/</span>')}</p>` : ""}
     </div>`;
 
     $("#top").innerHTML = hero;
-    $("#about").innerHTML = about;
     $("#work").innerHTML = work;
     $("#skills").innerHTML = skills;
     $("#experience").innerHTML = experience;
+    $("#about").innerHTML = about;
     $("#contact").innerHTML = contact;
 
-    if (steps) mountChain($(".chain", $("#top")), steps, "p");
     const trace = $(".trace", $("#top"));
     if (trace) mountTrace(trace);
   }
 
-  function skillItem(it) {
-    const projs = (it.projects || []).map(findProject).filter(Boolean);
-    const used = projs.length > 0;
-    let proof = "";
-    if (used) proof = `Used in ${projs.map((p) => `<a href="${projectUrl(p.id)}">${esc(p.shortTitle || p.title)}</a>`).join(", ")}`;
-    else if (it.where) proof = esc(it.where);
-    return `<li class="skill${used ? " is-used" : ""}"${used ? ` data-wire="${wireFor(projs[0].type)}"` : ""}>
-      <span class="skill-hole" aria-hidden="true"></span>
-      <div><span class="skill-name">${esc(it.name)}</span>${proof ? `<span class="skill-proof">${proof}</span>` : ""}</div>
-    </li>`;
+  // one card per skill group: compact chips, lit when used in a project,
+  // and a single "shown in" line instead of a line under every skill
+  function skillGroup(g) {
+    const shown = [];
+    const add = (key, html) => { if (!shown.some((s) => s.key === key)) shown.push({ key, html }); };
+    const chips = g.items.map((it) => {
+      const projs = (it.projects || []).map(findProject).filter(Boolean);
+      projs.forEach((p) => add(p.id, `<a href="${projectUrl(p.id)}">${esc(p.shortTitle || p.title)}</a>`));
+      if (it.where) add("w:" + it.where, esc(it.where));
+      const used = projs.length > 0;
+      return `<li class="chip${used ? " is-used" : ""}"${used ? ` data-wire="${wireFor(projs[0].type)}"` : ""}>${used ? '<span class="chip-dot" aria-hidden="true"></span>' : ""}${esc(it.name)}${used ? '<span class="visually-hidden"> (used in a project)</span>' : ""}</li>`;
+    }).join("");
+    return `<div class="skill-group">
+      <h3>${esc(g.group)}</h3>
+      <ul class="chips">${chips}</ul>
+      ${shown.length ? `<p class="skill-proof">Shown in ${shown.map((s) => s.html).join(", ")}</p>` : ""}
+    </div>`;
   }
 
-  function xpItem(x) {
+  // trim: on the home page, roles that have their own project page show two
+  // bullets; the full list lives on that page and in the résumé
+  function xpItem(x, trim) {
     const proj = x.project ? findProject(x.project) : null;
     const wire = wireFor(x.type);
+    const points = (x.points || []).slice(0, trim && proj ? 2 : undefined);
     return `<li class="xp" data-wire="${wire}">
       <div class="xp-when">${esc(x.when)}</div>
       <span class="xp-node" aria-hidden="true"></span>
       <div class="xp-body">
         <h4 class="xp-role">${esc(x.role)}</h4>
         <p class="xp-org">${esc(x.org)}</p>
-        ${x.points && x.points.length ? `<ul class="xp-points">${x.points.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : ""}
+        ${points.length ? `<ul class="xp-points">${points.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : ""}
         ${x.type !== "Education" || proj ? `<div class="xp-foot">
           ${x.type !== "Education" ? `<span class="type" data-wire="${wire}">${esc(x.type)}</span>` : ""}
           ${proj ? `<a class="text-link" href="${projectUrl(proj.id)}">Project page<span class="visually-hidden">: ${esc(proj.title)}</span></a>` : ""}
@@ -648,13 +649,14 @@
       </li>`;
     }).join("")}</ul>` : "";
 
-    const howItWorks = p.howItWorks && p.howItWorks.length ? `
-      <section aria-labelledby="how">
-        <h2 id="how">How it works</h2>
-        <figure class="chain-figure">
-          <div class="chain-wrap"><div class="chain" data-chain="${esc(p.id)}"></div></div>
-          ${p.chainCaption ? `<figcaption>${md(p.chainCaption)}</figcaption>` : ""}
-        </figure>
+    const howBand = p.howItWorks && p.howItWorks.length ? `
+      <section class="how-band" aria-labelledby="how">
+        <div class="how-head">
+          <h2 id="how" class="how-title"><span class="section-i" aria-hidden="true">//</span>How it works</h2>
+          ${reduceMotion ? "" : `<button class="replay" type="button" data-replay="${esc(p.id)}">${icon("replay")}Replay the signal</button>`}
+        </div>
+        <div class="chain" data-chain="${esc(p.id)}"></div>
+        ${p.chainCaption ? `<p class="how-caption">${md(p.chainCaption)}</p>` : ""}
       </section>` : "";
 
     const sections = (p.sections || []).map((s, i) => `
@@ -680,11 +682,11 @@
 
       <div class="wrap">
         <div class="project-cover">${cover}</div>
+        ${howBand}
 
         <div class="project-body">
           <article class="prose">
             ${p.overview && p.overview.length ? `<section aria-labelledby="overview"><h2 id="overview">Overview</h2>${p.overview.map((t) => `<p>${md(t)}</p>`).join("")}</section>` : ""}
-            ${howItWorks}
             ${p.whatIDid && p.whatIDid.length ? `<section aria-labelledby="did"><h2 id="did">${p.type === "Engineering" ? "What I built" : "What I do"}</h2><ul>${p.whatIDid.map((t) => `<li>${md(t)}</li>`).join("")}</ul></section>` : ""}
             ${sections}
             ${videos.length || images.length ? `<section id="media" aria-labelledby="media-h"><h2 id="media-h">${videos.length && images.length ? "Photos and video" : videos.length ? "Video" : "Photos"}</h2>${videos.map(videoHTML).join("")}${videos.length && images.length ? '<div style="height:16px"></div>' : ""}${gallery}</section>` : ""}
@@ -709,7 +711,7 @@
           <div class="cover">${coverHTML(next, { decorative: true })}</div>
         </a>` : ""}
 
-        <section class="contact-strip" aria-labelledby="strip-h" data-dock-hide>
+        <section class="contact-strip" aria-labelledby="strip-h">
           <div><h2 id="strip-h">Want to talk about this project?</h2><p>${P.status ? `${esc(P.status)}.` : ""} Email me or connect on LinkedIn.</p></div>
           <div class="contact-actions">${contactButtons({ subject })}</div>
         </section>
@@ -888,22 +890,6 @@
     sections.forEach((s) => io.observe(s));
   }
 
-  function wireDock() {
-    const dock = $(".dock");
-    if (!dock || !("IntersectionObserver" in window)) return;
-    const hiders = $$("[data-dock-hide]");
-    const visible = new Set();
-    let ready = false;
-    const update = () => dock.classList.toggle("is-visible", ready && visible.size === 0);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); });
-      ready = true;
-      update();
-    });
-    hiders.forEach((h) => io.observe(h));
-    if (!hiders.length) { ready = true; update(); }
-  }
-
   function structuredData() {
     const data = {
       "@context": "https://schema.org",
@@ -928,11 +914,10 @@
     const page = document.body.dataset.page;
     $(".site-header").innerHTML = renderHeader(page);
     $(".site-footer").innerHTML = renderFooter();
-    document.body.insertAdjacentHTML("beforeend", renderDock() + sheetHTML() + lightboxHTML());
+    document.body.insertAdjacentHTML("beforeend", sheetHTML() + lightboxHTML());
     if (page === "project") renderProject(); else { renderHome(); structuredData(); }
     wireDialogs();
     wireHeader();
-    wireDock();
     // if the page was opened with #section, jump there now that content exists
     if (location.hash && page !== "project") {
       const target = document.getElementById(location.hash.slice(1));
