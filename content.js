@@ -36,13 +36,12 @@ window.SITE = {
   // marked top: true below.
   hero: {
     greeting: "Hi, I'm",
-    statement: "I build systems end to end: the circuit, the firmware and the AI interface on top."
+    statement: "I build systems."
   },
 
   about: {
     paragraphs: [
-      "I like to build things and feel like Iron Man. My latest project, a [voice-controlled temperature and humidity monitor](project.html?id=voice-monitor), took me from breadboard wiring and C++ on a microcontroller to serial communication, Linux and a locally hosted LLM, and I built and debugged every layer myself.",
-      "Before college I spent two years presenting to audiences of every size, as a preacher, a volunteer magician at city events, and a speech and debate competitor. That's where I learned to adapt a presentation to any room. In my spare time I still perform magic tricks, play video games and practice guitar."
+      "I like to build things and feel like Iron Man."
     ]
   },
 
