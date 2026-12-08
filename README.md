@@ -4,17 +4,17 @@ A static site for GitHub Pages. No build step, no frameworks: plain HTML, CSS an
 Every word, link and file on the site lives in **`content.js`**.
 
 ```
-index.html          home: intro, work, skills, experience, about, contact
+index.html          home: intro, About, Projects, Experience, Skills, Contact
 project.html        one template for every project page (project.html?id=voice-monitor)
 404.html            "open circuit" page for broken links
 content.js          ← the only file you edit
 assets/
   css/site.css      styles
-  js/site.js        rendering + interactions (don't need to touch)
+  js/site.js        builds the pages from content.js (don't need to touch)
   docs/             Ivan-Preston-Resume.pdf
   projects/<id>/    photos, videos and documents for each project
   img/              favicon, social share card
-  img/ivan.jpg      your headshot (cropped from your old site's photo)
+  img/ivan.jpg      your headshot
   fonts/            Archivo + Fira Code (SIL Open Font License, see the OFL files)
 ```
 
@@ -43,10 +43,25 @@ Double-click `index.html`, or for the exact GitHub Pages behavior run
 Open `content.js`. Each section is labeled; text supports `**bold**` and `[links](https://…)`.
 Set any field to `""` to hide it (for example `phone: ""` or `status: ""`).
 
+**The menu:** the bar at the top links to About, Projects, Experience, Skills and Contact, and
+the Résumé button opens the PDF. On phones the section links sit on a second row. A section
+with nothing in it disappears from the page and the menu.
+
+**About:** `about.paragraphs` is the text; `education` fills the card beside it.
+A link like `[Tiger Drywall Repair](#tiger-drywall)` jumps to that entry under Experience.
+
+**Experience:** entries show in the order they're listed.
+- `id:` gives an entry an address (`#tiger-drywall`), so links can point straight at it.
+- `more: true` lists a role on one line under "Other experience", without its bullet points.
+- `honors` shows at the end, next to "Other experience".
+
+**Skills:** each group is a name and a list of plain words, for example
+`{ group: "Tools", items: ["MATLAB", "Linux"] }`.
+
 **Add your GitHub:** set `person.github` to your profile URL. A GitHub button appears everywhere.
 
 **Swap the headshot:** replace `assets/img/ivan.jpg` (portrait, 4:5, at least 800 px tall),
-or set `person.photo: ""` to hide it. `person.youtube` controls the YouTube button.
+or set `person.photo: ""` to hide it. `person.youtube` controls the "Magic on YouTube" link.
 
 **Update the résumé:** replace `assets/docs/Ivan-Preston-Resume.pdf` with a new PDF of the same name.
 
@@ -60,24 +75,21 @@ or set `person.photo: ""` to hide it. `person.youtube` controls the YouTube butt
      { type: "pdf",   src: "assets/projects/voice-monitor/writeup.pdf", title: "Project write-up" }
    ]
    ```
-   Supported: `youtube`, `vimeo`, `video` (mp4), `image`, `pdf` (opens in a viewer), `file` (download).
-   Photos get a gallery with a full-screen viewer; PDFs get View and Download buttons.
+   Supported: `youtube`, `vimeo`, `video` (mp4), `image`, `pdf`, `file` (download).
+   Photos show in a grid and open full size in a new tab; PDFs get View and Download buttons.
    Keep files under ~50 MB (GitHub's hard limit is 100 MB); host long videos on YouTube.
 3. Add buttons like source code with `links: [{ label: "Source code", url: "https://github.com/…" }]`.
 
-**Add a project:** copy one of the objects in `projects`, give it a new `id`, and fill it in.
-It shows up on the home page and gets its own page automatically. To make it the big featured
-project, move it to the top of the list. Generated dark breadboard covers appear until you set
-`cover: { src: "assets/projects/<id>/cover.jpg", alt: "…" }`.
+**Add a project:** copy the object in `projects`, give it a new `id`, and fill it in. It gets a
+card on the home page and its own page automatically; the first one in the list shows first.
+Give it a cover with `cover: { src: "assets/projects/<id>/cover.jpg", alt: "…" }` (16:10 works best).
 
-**First-screen keywords:** add `top: true` to a skill to show it in the keyword row under your
-name (keep it to about 8). `short:` sets a shorter label for that row.
+**How it works:** a project's `howItWorks` steps show as a numbered row on its page, and
+`howItWorksNote` adds a small note under them.
 
-**Long experience lists:** add `more: true` to a role to tuck it under "More experience" on the
-home page. Roles linked to a project page show two bullets on the home page; the full list is on
-that page.
-
-**The animated signal chain** on a project page comes from that project's `howItWorks` steps.
+**Old links:** Tiger Drywall Repair and SHPE used to have project pages. Those addresses
+(`project.html?id=tiger-drywall`, `project.html?id=shpe-mizzou`) now jump to the matching
+Experience entry, because each one's `id` matches an entry in `experience`.
 
 ## What helps with recruiters
 

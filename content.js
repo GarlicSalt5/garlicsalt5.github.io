@@ -4,18 +4,19 @@
    Edit it, save, refresh the page. No build step, no frameworks.
 
    - Text supports **bold** and [links](https://example.com).
+     A link to "#tiger-drywall" jumps to that entry on the home page.
    - Set a field to "" (or delete it) to hide it.
    - File paths are relative to the site's root folder,
      e.g. "assets/projects/voice-monitor/breadboard.jpg".
-   - Work "type" picks the jumper-wire color: Engineering, Research, Venture,
-     Work, Leadership, Community, Education.
+
+   The home page shows, in this order: intro, About, Projects, Experience,
+   Skills, Contact. The menu at the top links to each one.
    ============================================================================= */
 
 window.SITE = {
 
   person: {
     name: "Ivan Preston",
-    initials: "IP",
     headline: "Electrical Engineering Student",
     school: "University of Missouri",
     degree: "B.S. Electrical Engineering",
@@ -31,54 +32,30 @@ window.SITE = {
     status: "Open to engineering internships"   // "" hides the green status light
   },
 
-  // The first screen: status light, name, one-line pitch, then degree, school,
-  // graduation date and location (pulled from "person"), buttons, and the skills
-  // marked top: true below.
+  // The first screen: status light, name, this one line, then degree, school,
+  // graduation date and location (from "person") and the résumé, email and
+  // LinkedIn buttons.
   hero: {
-    greeting: "Hi, I'm",
     statement: "I build systems."
   },
 
   about: {
     paragraphs: [
-      "I like to build things and feel like Iron Man."
+      "I like to build things and feel like Iron Man. Outside of class, I run sales and marketing for [Tiger Drywall Repair](#tiger-drywall), a drywall business I co-founded, and serve as vice president of Mizzou's [SHPE chapter](#shpe-mizzou)."
     ]
   },
 
-  /* Skills: projects: ["project-id"] lights the skill up and links the project.
-     top: true puts the skill in the keyword row on the first screen (keep it to
-     about 8); short: is the label used there. */
-  skills: [
-    { group: "Programming", items: [
-      { name: "Python", top: true },
-      { name: "C", top: true },
-      { name: "C++ (embedded, Arduino)", short: "C++ (embedded)", top: true, projects: ["voice-monitor"] }
-    ]},
-    { group: "Hardware", items: [
-      { name: "Arduino", top: true, projects: ["voice-monitor"] },
-      { name: "Raspberry Pi", top: true },
-      { name: "Breadboarding", projects: ["voice-monitor"] },
-      { name: "Sensor integration", projects: ["voice-monitor"] },
-      { name: "Serial communication", projects: ["voice-monitor"] }
-    ]},
-    { group: "Tools", items: [
-      { name: "MATLAB", top: true },
-      { name: "Linux", top: true, projects: ["voice-monitor"] },
-      { name: "Ollama (local LLMs)", short: "Local LLMs (Ollama)", top: true, projects: ["voice-monitor"] },
-      { name: "Excel, Word, PowerPoint" }
-    ]},
-    { group: "Professional", items: [
-      { name: "Confidential data handling", where: "Research Assistant, Mizzou" },
-      { name: "Sales and client relations", projects: ["tiger-drywall"] },
-      { name: "Social media and photography", projects: ["tiger-drywall"] },
-      { name: "Event planning", projects: ["shpe-mizzou"] },
-      { name: "Public speaking", where: "Preacher; speech and debate" }
-    ]}
-  ],
+  // Shown next to the About text.
+  education: {
+    school: "University of Missouri, Columbia",
+    degree: "Bachelor of Science in Electrical Engineering",
+    when: "Expected May 2029",
+    coursework: ["Algorithm Design & Programming", "Computational Thinking", "Calculus I & II"]
+  },
 
   /* ---------------------------------------------------------------------------
-     PROJECTS: each one gets its own page at project.html?id=<id>
-     Media types you can attach (all optional, shown in this order):
+     PROJECTS: each one gets a card on the home page and its own page at
+     project.html?id=<id>. Media you can attach (all optional):
        { type: "youtube", id: "VIDEO_ID", caption: "..." }
        { type: "vimeo",   id: "VIDEO_ID", caption: "..." }
        { type: "video",   src: "assets/projects/<id>/demo.mp4", poster: "...jpg", caption: "..." }
@@ -95,8 +72,6 @@ window.SITE = {
     {
       id: "voice-monitor",
       title: "Voice-Controlled Temperature & Humidity Monitor",
-      shortTitle: "Voice-controlled monitor",       // used where space is tight
-      type: "Engineering",
       when: "Fall 2026",
       role: "Solo build: circuit, firmware and voice interface",
       summary: "A breadboard sensor circuit on an Elegoo Uno that streams live readings to a Linux laptop, where a locally hosted LLM answers spoken questions with real-time values.",
@@ -110,15 +85,15 @@ window.SITE = {
         "This project connects a hardware sensor to a conversational interface. A temperature and humidity sensor wired on a breadboard feeds an Elegoo Uno, an Arduino-compatible microcontroller programmed in C++. The Uno streams live readings over USB serial to a Linux Mint laptop, where a voice-command interface built on a locally hosted LLM (Ollama) answers questions with the real-time readings in natural language.",
         "I built and debugged every layer myself, from the circuit wiring to the AI voice interface."
       ],
-      // Steps of the signal chain (icons: sensor, chip, usb, laptop, voice)
-      chainCaption: "From sensor to answer: how my voice-controlled monitor works. The reading shown is an example.",
+      // The steps from sensor to answer, shown as a row on the project page
       howItWorks: [
-        { title: "Sensor",      icon: "sensor", text: "A temperature and humidity sensor, wired on a breadboard." },
-        { title: "Elegoo Uno",  icon: "chip",   text: "C++ on the microcontroller captures live readings." },
-        { title: "USB serial",  icon: "usb",    text: "Readings stream to a Linux Mint laptop." },
-        { title: "Ollama",      icon: "laptop", text: "A local LLM handles the voice command." },
-        { title: "Answer",      icon: "voice",  text: "A reply with the real-time reading.", quote: "It's 71°F with 40% humidity in here." }
+        { title: "Sensor",     text: "A temperature and humidity sensor, wired on a breadboard." },
+        { title: "Elegoo Uno", text: "C++ on the microcontroller captures live readings." },
+        { title: "USB serial", text: "Readings stream to a Linux Mint laptop." },
+        { title: "Ollama",     text: "A local LLM handles the voice command." },
+        { title: "Answer",     text: "A reply with the real-time reading.", quote: "It's 71°F with 40% humidity in here." }
       ],
+      howItWorksNote: "The reading shown is an example.",
       whatIDid: [
         "Wired a temperature and humidity sensor circuit on a breadboard with an Elegoo Uno (Arduino-compatible) microcontroller, programming it in C++ to capture live readings",
         "Streamed readings to a Linux Mint laptop over USB serial and built a voice-command interface on a locally hosted LLM (Ollama) that answers with real-time readings in natural language",
@@ -130,154 +105,105 @@ window.SITE = {
         // { heading: "What I'd build next", bullets: ["Log readings over time", "Add a second sensor"] }
       ],
       media: [
-        // { type: "youtube", id: "YOUR_VIDEO_ID", caption: "Demo: asking the monitor for the humidity" },
+        // { type: "youtube", id: "YOUR_VIDEO_ID", caption: "Demo: asking the monitor for the humidity", featured: true },
         // { type: "image", src: "assets/projects/voice-monitor/breadboard.jpg", alt: "Sensor circuit on the breadboard", caption: "The sensor circuit" },
         // { type: "pdf", src: "assets/projects/voice-monitor/writeup.pdf", title: "Project write-up" }
       ],
       links: [
         // { label: "Source code", url: "https://github.com/your-username/voice-monitor" }
       ]
-    },
-
-    {
-      id: "tiger-drywall",
-      title: "Tiger Drywall Repair",
-      type: "Venture",
-      when: "Sept 2026 – Present",
-      role: "Co-founder",
-      summary: "A drywall repair business I co-founded and co-manage with a partner. I take customers from first contact to finished job and run our marketing.",
-      skills: ["Sales", "Client relations", "Social media", "Photography", "Affiliate marketing", "Operations"],
-      overview: [
-        "I co-founded Tiger Drywall Repair in September 2026 and co-manage it with a partner, sharing operations and decisions."
-      ],
-      whatIDid: [
-        "Lead sales and client relations, working with customers from first contact to finished job",
-        "Run social media, project photography, and affiliate marketing to attract new clients",
-        "Assist with hands-on drywall patching and repairs on job sites"
-      ],
-      media: [
-        // { type: "image", src: "assets/projects/tiger-drywall/before.jpg", alt: "Wall damage before repair", caption: "Before" },
-        // { type: "image", src: "assets/projects/tiger-drywall/after.jpg", alt: "The same wall after repair", caption: "After" }
-      ],
-      links: []
-    },
-
-    {
-      id: "shpe-mizzou",
-      title: "SHPE Mizzou",
-      fullTitle: "Society of Hispanic Professional Engineers, Mizzou Chapter",
-      type: "Leadership",
-      when: "Aug 2026 – Present",
-      role: "Vice President",
-      summary: "As vice president of Mizzou's SHPE chapter, I co-lead chapter operations, host career and professional-development events, and grow membership.",
-      skills: ["Leadership", "Event planning", "Outreach", "Community building"],
-      overview: [
-        "I'm vice president of the Mizzou chapter of the Society of Hispanic Professional Engineers (SHPE), where I co-lead chapter operations."
-      ],
-      whatIDid: [
-        "Co-lead chapter operations, planning and hosting career and professional-development events",
-        "Direct outreach to grow membership and connect students with industry opportunities",
-        "Help foster an inclusive community (“familia”) for Hispanic and allied engineering students"
-      ],
-      media: [
-        // { type: "image", src: "assets/projects/shpe-mizzou/event.jpg", alt: "SHPE career event", caption: "Career night" }
-      ],
-      links: []
     }
   ],
 
-  education: {
-    school: "University of Missouri, Columbia",
-    degree: "Bachelor of Science in Electrical Engineering",
-    when: "Expected May 2029",
-    coursework: ["Algorithm Design & Programming", "Computational Thinking", "Calculus I & II"]
-  },
-
+  /* ---------------------------------------------------------------------------
+     EXPERIENCE: shown in this order. id: gives the entry an address, so
+     "#tiger-drywall" links straight to it. more: true lists a role on one line
+     under "Other experience", without its bullet points.
+     ------------------------------------------------------------------------ */
   experience: [
-    { group: "Work and research", items: [
-      {
-        role: "Research Assistant",
-        org: "Mizzou Center for Medical Epidemiology & Population Health",
-        when: "Oct 2025 – Present",
-        type: "Research",
-        points: [
-          "Collect high volumes of sensitive, anonymous health data for epidemiological research while following strict data-security and confidentiality protocols",
-          "Use structured communication with diverse participants to keep survey completion rates high"
-        ]
-      },
-      {
-        role: "Co-Founder",
-        org: "Tiger Drywall Repair",
-        when: "Sept 2026 – Present",
-        type: "Venture",
-        project: "tiger-drywall",
-        points: [
-          "Co-founded and co-manage a drywall business with a partner, sharing operations and decisions",
-          "Lead sales and client relations, working with customers from first contact to finished job",
-          "Run social media, project photography, and affiliate marketing to attract new clients",
-          "Assist with hands-on drywall patching and repairs on job sites"
-        ]
-      },
-      {
-        role: "Team Member",
-        org: "Panera Bread",
-        more: true,              // more: true tucks a role under "More experience"
-        when: "Jul 2026 – Present",
-        type: "Work",
-        points: [
-          "Prepare food to standardized recipes during high-volume rushes, following food-safety rules",
-          "Coordinate with kitchen and front-of-house staff to cut customer wait times at peak hours"
-        ]
-      }
-    ]},
-    { group: "Leadership and service", items: [
-      {
-        role: "Vice President",
-        org: "Society of Hispanic Professional Engineers (SHPE), Mizzou Chapter",
-        when: "Aug 2026 – Present",
-        type: "Leadership",
-        project: "shpe-mizzou",
-        points: [
-          "Co-lead chapter operations, planning and hosting career and professional-development events",
-          "Direct outreach to grow membership and connect students with industry opportunities",
-          "Help foster an inclusive community (“familia”) for Hispanic and allied engineering students"
-        ]
-      },
-      {
-        role: "Volunteer Magician",
-        org: "City of Bolivar",
-        more: true,
-        when: "Aug 2022 – Apr 2024",
-        type: "Community",
-        points: [
-          "Performed interactive shows at city events, coordinating with organizers to boost attendance"
-        ]
-      },
-      {
-        role: "Preacher",
-        org: "Bolivar Church of Christ",
-        more: true,
-        when: "Jan 2022 – Jan 2024",
-        type: "Community",
-        points: [
-          "Planned and delivered structured presentations, adapting delivery to audiences of all sizes",
-          "Managed event logistics, including AV/technical setup, scheduling, and live troubleshooting"
-        ]
-      }
-    ]}
+    {
+      id: "research",
+      role: "Research Assistant",
+      org: "Mizzou Center for Medical Epidemiology & Population Health",
+      when: "Oct 2025 – Present",
+      points: [
+        "Collect high volumes of sensitive, anonymous health data for epidemiological research while following strict data-security and confidentiality protocols",
+        "Use structured communication with diverse participants to keep survey completion rates high"
+      ]
+    },
+    {
+      id: "tiger-drywall",
+      role: "Co-Founder",
+      org: "Tiger Drywall Repair",
+      when: "Sept 2026 – Present",
+      points: [
+        "Co-founded and co-manage a drywall business with a partner, sharing operations and decisions",
+        "Lead sales and client relations, working with customers from first contact to finished job",
+        "Run social media, project photography, and affiliate marketing to attract new clients",
+        "Assist with hands-on drywall patching and repairs on job sites"
+      ]
+    },
+    {
+      id: "shpe-mizzou",
+      role: "Vice President",
+      org: "Society of Hispanic Professional Engineers (SHPE), Mizzou Chapter",
+      when: "Aug 2026 – Present",
+      points: [
+        "Co-lead chapter operations, planning and hosting career and professional-development events",
+        "Direct outreach to grow membership and connect students with industry opportunities",
+        "Help foster an inclusive community (“familia”) for Hispanic and allied engineering students"
+      ]
+    },
+    {
+      role: "Team Member",
+      org: "Panera Bread",
+      when: "Jul 2026 – Present",
+      more: true,
+      points: [
+        "Prepare food to standardized recipes during high-volume rushes, following food-safety rules",
+        "Coordinate with kitchen and front-of-house staff to cut customer wait times at peak hours"
+      ]
+    },
+    {
+      role: "Volunteer Magician",
+      org: "City of Bolivar",
+      when: "Aug 2022 – Apr 2024",
+      more: true,
+      points: [
+        "Performed interactive shows at city events, coordinating with organizers to boost attendance"
+      ]
+    },
+    {
+      role: "Preacher",
+      org: "Bolivar Church of Christ",
+      when: "Jan 2022 – Jan 2024",
+      more: true,
+      points: [
+        "Planned and delivered structured presentations, adapting delivery to audiences of all sizes",
+        "Managed event logistics, including AV/technical setup, scheduling, and live troubleshooting"
+      ]
+    }
   ],
 
-  contact: {
-    lead: "I'm looking for internship opportunities and collaborative projects. Whether you have a question or just want to talk, my inbox is always open."
-  },
-
+  // Shown at the end of Experience.
   honors: [
     "IEEE member",
     "Missouri Boys State Delegate",
     "National Speech & Debate Association alumnus"
   ],
 
+  skills: [
+    { group: "Programming", items: ["Python", "C", "C++ (embedded, Arduino)"] },
+    { group: "Hardware", items: ["Arduino", "Raspberry Pi", "Breadboarding", "Sensor integration", "Serial communication"] },
+    { group: "Tools", items: ["MATLAB", "Linux", "Ollama (local LLMs)", "Excel, Word, PowerPoint"] },
+    { group: "Professional", items: ["Confidential data handling", "Sales and client relations", "Social media and photography", "Event planning", "Public speaking"] }
+  ],
+
+  contact: {
+    lead: "I'm looking for internship opportunities and collaborative projects. Whether you have a question or just want to talk, my inbox is always open."
+  },
+
   site: {
-    updated: "November 2026"   // shown in the footer
+    updated: "December 2026"   // shown in the footer
   }
 };
