@@ -10,6 +10,7 @@
   const P = S.person || {};
   const page = document.body.dataset.page;
   const home = page === "home" ? "" : "index.html";   // prefix for links to home-page sections
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ------------------------------------------------------------ helpers -- */
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -31,6 +32,27 @@
   const fileName = (u) => String(u).split("/").pop();
   const fileExt = (u) => (fileName(u).split(".").pop() || "").toUpperCase().slice(0, 4);
 
+  // oscilloscope channel colors: each type of work gets its own
+  const WIRE = { Engineering: "cyan", Research: "magenta", Venture: "green", Work: "orange", Leadership: "yellow", Community: "violet", Education: "white" };
+  const wireFor = (type) => WIRE[type] || "cyan";
+  const typeTag = (type) => (type ? `<span class="type" data-wire="${wireFor(type)}">${esc(type)}</span>` : "");
+
+  // small seeded random numbers, so the signal trace looks the same on every visit
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    let a = hash(String(seed)) || 1;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   /* -------------------------------------------------------------- icons -- */
   const ICONS = {
     file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/>',
@@ -44,9 +66,6 @@
     back: '<path d="M19 12H5.5"/><path d="m11 6-6 6 6 6"/>',
     arrow: '<path d="M5 12h13.5"/><path d="m13 6 6 6-6 6"/>',
     external: '<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
-    cap: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/><path d="M21.5 9.5v5"/>',
-    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
     link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
     chip: '<rect x="6" y="6" width="12" height="12" rx="1.6"/><path d="M9 6V3M12 6V3M15 6V3M9 21v-3M12 21v-3M15 21v-3M6 9H3M6 12H3M6 15H3M21 9h-3M21 12h-3M21 15h-3"/>'
@@ -62,12 +81,14 @@
     </svg>`;
 
   /* ------------------------------------------------------ shared pieces -- */
-  const NAV = [["about", "About"], ["projects", "Projects"], ["experience", "Experience"], ["skills", "Skills"], ["contact", "Contact"]];
+  // the home page's sections, in order; the menu and the numbered headings follow it
+  const NAV = [["projects", "Projects"], ["skills", "Skills"], ["experience", "Experience"], ["about", "About"], ["contact", "Contact"]];
+  const num = (id) => String(NAV.findIndex(([s]) => s === id) + 1).padStart(2, "0");
 
   function renderHeader() {
     return `<div class="wrap header-inner">
       <a class="brand" href="${home || "#top"}">${brandMark()}<span>${esc(P.name)}</span></a>
-      <nav class="nav" aria-label="Sections">${NAV.map(([id, label]) => `<a href="${home}#${id}" data-nav="${id}">${label}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Sections">${NAV.map(([id, label]) => `<a href="${home}#${id}" data-nav="${id}"><span class="nav-i" aria-hidden="true">${num(id)}</span>${label}</a>`).join("")}</nav>
       ${P.resume ? `<a class="btn btn-primary btn-small header-cta" href="${esc(P.resume)}" target="_blank" rel="noopener">${icon("file")}Résumé</a>` : ""}
     </div>`;
   }
@@ -75,7 +96,7 @@
   function renderFooter() {
     return `<div class="wrap footer-inner">
       <p>© ${new Date().getFullYear()} ${esc(P.name)}${P.location ? ` · ${esc(P.location)}` : ""}</p>
-      ${S.site && S.site.updated ? `<p>Last updated ${esc(S.site.updated)}</p>` : ""}
+      ${S.site && S.site.updated ? `<p class="mono">Last updated ${esc(S.site.updated)}</p>` : ""}
       <a href="${page === "home" ? "#top" : "#main"}">Back to top</a>
     </div>`;
   }
@@ -95,102 +116,119 @@
     return keys.map((k) => B[k]).join("");
   }
 
+  // numbered heading: index, title, a hairline, and an optional extra on the right
   const sectionHead = (id, title, extra) => `<div class="section-head">
-      <h2 class="section-title" id="${id}-title">${esc(title)}</h2>${extra || ""}
+      <h2 class="section-title" id="${id}-title"><span class="section-i" aria-hidden="true">${num(id)}</span>${esc(title)}</h2>
+      <span class="section-rule" aria-hidden="true"></span>
+      ${extra || ""}
     </div>`;
 
-  /* --------------------------------------------------------------- home -- */
+  /* --------------------------------------------------------------- hero -- */
   function renderHero() {
     const H = S.hero || {};
-    const facts = [
-      P.degree || P.school ? ["cap", [P.degree, P.school].filter(Boolean).join(", ")] : null,
-      P.graduation ? ["calendar", `Graduating ${P.graduation}`] : null,
-      P.location ? ["pin", P.location] : null
-    ].filter(Boolean);
-    return `<div class="wrap hero-grid">
-      <div class="hero-copy">
-        ${P.status ? `<p class="status"><span class="led" aria-hidden="true"></span>${esc(P.status)}</p>` : ""}
-        <h1 class="hero-name">${esc(P.name)}</h1>
-        ${H.statement ? `<p class="hero-statement">${md(H.statement)}</p>` : ""}
-        ${facts.length ? `<ul class="hero-facts">${facts.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
-        <div class="actions">${contactButtons(["resume", "email", "linkedin", "github"], { primary: "resume" })}</div>
+    const facts = [P.degree, P.school, P.graduation ? `Graduating ${P.graduation}` : "", P.location].filter(Boolean);
+    return `<div class="screen">
+      <div class="scope" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          ${P.status ? `<p class="status"><span class="led" aria-hidden="true"></span>${esc(P.status)}</p>` : ""}
+          ${H.greeting ? `<p class="hero-pre">${esc(H.greeting)}</p>` : ""}
+          <h1 class="hero-name">${esc(P.name)}<span class="hero-led" aria-hidden="true"></span></h1>
+          ${H.statement ? `<p class="hero-statement">${md(H.statement)}</p>` : ""}
+          ${facts.length ? `<ul class="hero-facts" aria-label="At a glance">${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+          <div class="actions hero-actions">${contactButtons(["resume", "email", "linkedin", "github"], { primary: "resume" })}</div>
+        </div>
+        ${P.photo ? `<figure class="hero-photo">
+          <div class="hero-photo-img"><img src="${esc(P.photo)}" alt="Portrait of ${esc(P.name)}" width="960" height="1200" fetchpriority="high"></div>
+        </figure>` : ""}
       </div>
-      ${P.photo ? `<div class="hero-photo"><img src="${esc(P.photo)}" alt="Portrait of ${esc(P.name)}" width="960" height="1200" fetchpriority="high"></div>` : ""}
+      <div class="trace" aria-hidden="true"><svg focusable="false"></svg></div>
     </div>`;
   }
 
-  function renderAbout() {
-    const paras = list((S.about || {}).paragraphs);
-    const E = S.education;
-    if (!paras.length && !E) return "";
-    return `<div class="wrap">
-      ${sectionHead("about", "About")}
-      <div class="about-grid${paras.length && E ? "" : " is-single"}">
-        ${paras.length ? `<div class="about-text">${paras.map((t) => `<p>${md(t)}</p>`).join("")}</div>` : ""}
-        ${E ? `<div class="card edu">
-          <p class="label">Education</p>
-          <h3 class="edu-school">${esc(E.school)}</h3>
-          ${E.degree ? `<p class="edu-degree">${esc(E.degree)}</p>` : ""}
-          ${E.when ? `<p class="when">${esc(E.when)}</p>` : ""}
-          ${list(E.coursework).length ? `<p class="edu-course"><strong>Relevant coursework:</strong> ${list(E.coursework).map(esc).join(", ")}</p>` : ""}
-        </div>` : ""}
-      </div>
-    </div>`;
+  // A smooth "sensor reading" drawn across the hero like a scope trace. It
+  // sweeps in once on load; two faint copies stay behind as persistence.
+  function mountTrace(host) {
+    const svg = $("svg", host);
+    const r = rng("trace:" + P.name);
+    const ph = [r() * 6.283, r() * 6.283, r() * 6.283, r() * 6.283];
+    const wave = (t) =>
+      0.52 * Math.sin(t * 6.283 * 1.15 + ph[0]) +
+      0.27 * Math.sin(t * 6.283 * 3.1 + ph[1]) +
+      0.12 * Math.sin(t * 6.283 * 8.3 + ph[2]) +
+      0.05 * Math.sin(t * 6.283 * 21 + ph[3]);
+    let raf = 0;
+
+    function path(w, h, shift) {
+      const mid = h / 2, amp = h * 0.36, end = Math.max(0, w - 28);
+      const pts = [];
+      for (let x = 0; x <= end; x += 6) pts.push([x, mid - amp * wave(x / w + shift)]);
+      let d = `M${pts[0][0]} ${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]} ${p2[1].toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function draw(animate) {
+      const w = host.clientWidth, h = host.clientHeight;
+      if (!w) return;
+      cancelAnimationFrame(raf);
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.innerHTML = `
+        <path class="trace-ghost" style="--o:.09" d="${path(w, h, 0.034)}"/>
+        <path class="trace-ghost" style="--o:.17" d="${path(w, h, 0.015)}"/>
+        <path class="trace-line" d="${path(w, h, 0)}"/>
+        <circle class="trace-head" r="3.5"/>`;
+      const line = $(".trace-line", svg), dot = $(".trace-head", svg);
+      const len = line.getTotalLength();
+      const place = (at) => { const p = line.getPointAtLength(at); dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); };
+      if (!animate) { place(len); host.classList.add("is-done"); return; }
+      host.classList.remove("is-done");
+      line.style.strokeDasharray = len;
+      line.style.strokeDashoffset = len;
+      const t0 = performance.now(), dur = 2200;
+      const frame = (now) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        line.style.strokeDashoffset = len * (1 - e);
+        place(len * e);
+        if (k < 1) { raf = requestAnimationFrame(frame); return; }
+        line.style.strokeDasharray = "";
+        line.style.strokeDashoffset = "";
+        host.classList.add("is-done");
+      };
+      raf = requestAnimationFrame(frame);
+    }
+
+    draw(!reduceMotion);
+    let lastW = host.clientWidth, tm = 0;
+    if ("ResizeObserver" in window) new ResizeObserver(() => {
+      clearTimeout(tm);
+      tm = setTimeout(() => { if (Math.abs(host.clientWidth - lastW) > 1) { lastW = host.clientWidth; draw(false); } }, 80);
+    }).observe(host);
   }
 
+  /* ------------------------------------------------------ home sections -- */
   function renderProjects() {
     const projects = list(S.projects);
     if (!projects.length) return "";
     return `<div class="wrap">
-      ${sectionHead("projects", "Projects")}
+      ${sectionHead("projects", "Projects", `<p class="section-note">Open a project for the full write-up.</p>`)}
       <div class="project-list">${projects.map((p) => `
         <article class="project-card">
           <div class="project-card-cover">${p.cover && p.cover.src
             ? `<img src="${esc(p.cover.src)}" alt="" width="1600" height="1000" loading="lazy" decoding="async">`
             : `<span class="cover-empty">${icon("chip")}</span>`}</div>
           <div class="project-card-body">
-            ${p.when ? `<p class="when">${esc(p.when)}</p>` : ""}
+            <div class="work-meta">${typeTag(p.type)}${p.when ? `<span class="when">${esc(p.when)}</span>` : ""}</div>
             <h3 class="project-card-title"><a href="${projectUrl(p.id)}">${esc(p.title)}</a></h3>
             ${p.summary ? `<p class="project-card-summary">${esc(plain(p.summary))}</p>` : ""}
-            ${list(p.builtWith).length ? `<ul class="tags" aria-label="Built with">${list(p.builtWith).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+            ${list(p.builtWith).length ? `<ul class="tags tags-mono" aria-label="Built with">${list(p.builtWith).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
             <span class="more-link" aria-hidden="true">Read the write-up${icon("arrow")}</span>
           </div>
         </article>`).join("")}
       </div>
-    </div>`;
-  }
-
-  function renderExperience() {
-    const all = list(S.experience);
-    const main = all.filter((x) => !x.more);
-    const more = all.filter((x) => x.more);
-    const honors = list(S.honors);
-    if (!all.length && !honors.length) return "";
-    const idAttr = (x) => (x.id ? ` id="${esc(x.id)}"` : "");
-    return `<div class="wrap">
-      ${sectionHead("experience", "Experience", P.resume ? `<a class="head-link" href="${esc(P.resume)}" target="_blank" rel="noopener">Full résumé (PDF)${icon("external")}</a>` : "")}
-      ${main.length ? `<ul class="xp-list" role="list">${main.map((x) => `
-        <li class="card xp"${idAttr(x)}>
-          <div class="xp-head">
-            <div>
-              <h3 class="xp-role">${esc(x.role)}</h3>
-              <p class="xp-org">${esc(x.org)}</p>
-            </div>
-            <p class="when">${esc(x.when)}</p>
-          </div>
-          ${list(x.points).length ? `<ul class="xp-points">${list(x.points).map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : ""}
-        </li>`).join("")}
-      </ul>` : ""}
-      ${more.length || honors.length ? `<div class="xp-extra${more.length && honors.length ? "" : " is-single"}">
-        ${more.length ? `<div class="card">
-          <h3 class="card-title">Other experience</h3>
-          <ul class="xp-more" role="list">${more.map((x) => `<li${idAttr(x)}><span><strong>${esc(x.role)}</strong>, ${esc(x.org)}</span><span class="when">${esc(x.when)}</span></li>`).join("")}</ul>
-        </div>` : ""}
-        ${honors.length ? `<div class="card">
-          <h3 class="card-title">Honors &amp; affiliations</h3>
-          <ul class="bullets" role="list">${honors.map((h) => `<li>${md(h)}</li>`).join("")}</ul>
-        </div>` : ""}
-      </div>` : ""}
     </div>`;
   }
 
@@ -200,11 +238,58 @@
     return `<div class="wrap">
       ${sectionHead("skills", "Skills")}
       <div class="skills-grid">${groups.map((g) => `
-        <div class="card">
+        <div class="card skill-group">
           <h3 class="card-title">${esc(g.group)}</h3>
           <ul class="tags">${list(g.items).map((it) => `<li>${esc(typeof it === "string" ? it : it.name)}</li>`).join("")}</ul>
         </div>`).join("")}
       </div>
+    </div>`;
+  }
+
+  // one stop on the timeline: date and type on the left, a colored node on
+  // the line, then the role. brief: true drops the bullet points.
+  function xpItem(x) {
+    const points = x.brief ? [] : list(x.points);
+    return `<li class="xp${x.brief ? " is-brief" : ""}" data-wire="${wireFor(x.type)}"${x.id ? ` id="${esc(x.id)}"` : ""}>
+      <div class="xp-when"><span>${esc(x.when)}</span>${x.brief || x.type === "Education" ? "" : typeTag(x.type)}</div>
+      <span class="xp-node" aria-hidden="true"></span>
+      <div class="xp-body">
+        <h4 class="xp-role">${esc(x.role)}</h4>
+        <p class="xp-org">${esc(x.org)}</p>
+        ${points.length ? `<ul class="xp-points">${points.map((t) => `<li>${md(t)}</li>`).join("")}</ul>` : ""}
+      </div>
+    </li>`;
+  }
+
+  function renderExperience() {
+    const E = S.education;
+    const groups = list(S.experience).filter((g) => list(g.items).length);
+    const honors = list(S.honors);
+    if (!E && !groups.length && !honors.length) return "";
+    const block = (title, items) => `<div class="xp-group">
+        <h3 class="xp-group-title">${esc(title)}</h3>
+        <ul class="timeline" role="list">${items.map(xpItem).join("")}</ul>
+      </div>`;
+    return `<div class="wrap">
+      ${sectionHead("experience", "Experience", P.resume ? `<a class="head-link" href="${esc(P.resume)}" target="_blank" rel="noopener">Full résumé (PDF)${icon("external")}</a>` : "")}
+      ${E ? block("Education", [{
+        role: E.degree, org: E.school, when: E.when, type: "Education",
+        points: list(E.coursework).length ? [`Relevant coursework: ${list(E.coursework).join(", ")}`] : []
+      }]) : ""}
+      ${groups.map((g) => block(g.group, list(g.items))).join("")}
+      ${honors.length ? `<div class="honors-wrap">
+        <h3 class="xp-group-title">Honors and affiliations</h3>
+        <ul class="honors" role="list">${honors.map((h) => `<li>${md(h)}</li>`).join("")}</ul>
+      </div>` : ""}
+    </div>`;
+  }
+
+  function renderAbout() {
+    const paras = list((S.about || {}).paragraphs);
+    if (!paras.length) return "";
+    return `<div class="wrap">
+      ${sectionHead("about", "About")}
+      <div class="about-copy">${paras.map((t) => `<p>${md(t)}</p>`).join("")}</div>
     </div>`;
   }
 
@@ -226,7 +311,7 @@
   }
 
   function renderHome() {
-    const parts = { top: renderHero(), about: renderAbout(), projects: renderProjects(), experience: renderExperience(), skills: renderSkills(), contact: renderContact() };
+    const parts = { top: renderHero(), projects: renderProjects(), skills: renderSkills(), experience: renderExperience(), about: renderAbout(), contact: renderContact() };
     Object.keys(parts).forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -235,6 +320,8 @@
       el.remove();
       $$(`[data-nav="${id}"]`).forEach((a) => a.remove());
     });
+    const trace = $(".trace");
+    if (trace) mountTrace(trace);
     structuredData();
   }
 
@@ -263,7 +350,7 @@
 
     if (idx < 0) {
       // Tiger Drywall and SHPE used to have project pages; they live in Experience now
-      const moved = list(S.experience).find((x) => x.id && x.id === id);
+      const moved = list(S.experience).flatMap((g) => list(g.items)).find((x) => x.id && x.id === id);
       if (moved) { location.replace(`index.html#${encodeURIComponent(moved.id)}`); return; }
       document.title = `Project not found | ${P.name}`;
       main.innerHTML = `<div class="wrap empty-state">
@@ -302,7 +389,7 @@
 
     const steps = list(p.howItWorks);
     const how = steps.length ? `<section class="how" aria-labelledby="how-title">
-        <h2 class="sub-title" id="how-title">How it works</h2>
+        <h2 class="sub-title" id="how-title"><span class="section-i" aria-hidden="true">//</span>How it works</h2>
         <ol class="steps" style="--n:${steps.length}">${steps.map((s, i) => `
           <li class="step">
             <span class="step-n" aria-hidden="true">${i + 1}</span>
@@ -349,29 +436,34 @@
       links.length ? `<div><p class="label">Links</p>${links.map((l) => `<p><a href="${esc(l.url)}"${ext(l.url)}>${esc(l.label)}</a></p>`).join("")}</div>` : ""
     ].join("");
 
-    main.innerHTML = `<div class="wrap project-page">
-      <a class="back-link" href="index.html#projects">${icon("back")}All projects</a>
-      <header class="project-head">
-        ${p.when ? `<p class="when">${esc(p.when)}</p>` : ""}
-        <h1 class="project-title">${esc(p.title)}</h1>
-        ${p.summary ? `<p class="project-lead">${md(p.summary)}</p>` : ""}
-        ${actions.length ? `<div class="actions">${actions.join("")}</div>` : ""}
-      </header>
-      ${cover ? `<div id="cover">${cover}</div>` : ""}
-      ${how}
-      <div class="project-body${aside ? "" : " is-single"}">
-        <article class="prose">${prose}</article>
-        ${aside ? `<aside class="card aside" aria-label="Project details">${aside}</aside>` : ""}
-      </div>
-      ${next ? `<a class="card next-project" href="${projectUrl(next.id)}"><span class="label">Next project</span><span class="next-title">${esc(next.title)}${icon("arrow")}</span></a>` : ""}
-      <section class="card contact-strip" aria-labelledby="strip-title">
-        <div>
-          <h2 id="strip-title">Want to talk about this project?</h2>
-          <p>${P.status ? `${esc(P.status)}. ` : ""}Email me or connect on LinkedIn.</p>
+    main.innerHTML = `<div class="screen project-screen">
+        <div class="scope scope--plain" aria-hidden="true"></div>
+        <div class="wrap project-top">
+          <a class="back-link" href="index.html#projects">${icon("back")}All projects</a>
+          <header class="project-head">
+            <div class="work-meta">${typeTag(p.type)}${p.when ? `<span class="when">${esc(p.when)}</span>` : ""}</div>
+            <h1 class="project-title">${esc(p.title)}</h1>
+            ${p.summary ? `<p class="project-lead">${md(p.summary)}</p>` : ""}
+            ${actions.length ? `<div class="actions">${actions.join("")}</div>` : ""}
+          </header>
         </div>
-        <div class="actions">${contactButtons(["email", "linkedin", "github", "resume"], { subject, primary: "email" })}</div>
-      </section>
-    </div>`;
+      </div>
+      <div class="wrap project-page">
+        ${cover ? `<div id="cover">${cover}</div>` : ""}
+        ${how}
+        <div class="project-body${aside ? "" : " is-single"}">
+          <article class="prose">${prose}</article>
+          ${aside ? `<aside class="card aside" aria-label="Project details">${aside}</aside>` : ""}
+        </div>
+        ${next ? `<a class="card next-project" href="${projectUrl(next.id)}"><span class="label">Next project</span><span class="next-title">${esc(next.title)}${icon("arrow")}</span></a>` : ""}
+        <section class="card contact-strip" aria-labelledby="strip-title">
+          <div>
+            <h2 id="strip-title">Want to talk about this project?</h2>
+            <p>${P.status ? `${esc(P.status)}. ` : ""}Email me or connect on LinkedIn.</p>
+          </div>
+          <div class="actions">${contactButtons(["email", "linkedin", "github", "resume"], { subject, primary: "email" })}</div>
+        </section>
+      </div>`;
   }
 
   /* ---------------------------------------------------------- behaviour -- */
@@ -411,11 +503,12 @@
     const setCurrent = (id) => links.forEach((a) => {
       if (a.dataset.nav === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
-    let current = "";
+    let current = "", clicked = "";
     const spy = page === "home" && "IntersectionObserver" in window;
     const onScroll = () => {
       header.classList.toggle("is-stuck", window.scrollY > 4);
       if (!spy) return;
+      if (clicked) { setCurrent(clicked); return; }
       // at the very bottom the last section can't reach the middle of the screen
       const atBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       setCurrent(atBottom && links.length ? links[links.length - 1].dataset.nav : current);
@@ -423,6 +516,11 @@
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     if (!spy) return;
+    // a clicked menu link stays lit while the page glides to it, even when its
+    // section sits too close to the bottom to reach the middle of the screen;
+    // scrolling by hand hands control back to the page position
+    links.forEach((a) => a.addEventListener("click", () => { clicked = a.dataset.nav; onScroll(); }));
+    ["wheel", "touchstart", "keydown"].forEach((type) => window.addEventListener(type, () => { clicked = ""; }, { passive: true }));
     // highlight the menu link of the section crossing the middle of the screen
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) current = en.target.id; });

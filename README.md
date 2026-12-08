@@ -4,7 +4,7 @@ A static site for GitHub Pages. No build step, no frameworks: plain HTML, CSS an
 Every word, link and file on the site lives in **`content.js`**.
 
 ```
-index.html          home: intro, About, Projects, Experience, Skills, Contact
+index.html          home: intro, 01 Projects, 02 Skills, 03 Experience, 04 About, 05 Contact
 project.html        one template for every project page (project.html?id=voice-monitor)
 404.html            "open circuit" page for broken links
 content.js          ← the only file you edit
@@ -43,17 +43,23 @@ Double-click `index.html`, or for the exact GitHub Pages behavior run
 Open `content.js`. Each section is labeled; text supports `**bold**` and `[links](https://…)`.
 Set any field to `""` to hide it (for example `phone: ""` or `status: ""`).
 
-**The menu:** the bar at the top links to About, Projects, Experience, Skills and Contact, and
-the Résumé button opens the PDF. On phones the section links sit on a second row. A section
+**The menu:** the bar at the top links to the numbered sections (01 Projects … 05 Contact),
+and the Résumé button opens the PDF. On phones the section links sit on a second row. A section
 with nothing in it disappears from the page and the menu.
 
-**About:** `about.paragraphs` is the text; `education` fills the card beside it.
-A link like `[Tiger Drywall Repair](#tiger-drywall)` jumps to that entry under Experience.
+**The first screen:** `hero.greeting` ("Hi, I'm") and `hero.statement` sit around your name,
+with degree, school, graduation date and location from `person`. The glowing signal trace
+under it is drawn by the page itself; nothing to edit.
 
-**Experience:** entries show in the order they're listed.
+**About:** `about.paragraphs`, shown near the bottom above Contact.
+A link like `[Tiger Drywall Repair](#tiger-drywall)` jumps to that entry on the timeline.
+
+**Experience** is a timeline in groups ("Work and research", "Leadership and service"), in the
+order listed. `education` is always the first entry.
+- `type:` picks the entry's color: Engineering, Research, Venture, Work, Leadership, Community.
 - `id:` gives an entry an address (`#tiger-drywall`), so links can point straight at it.
-- `more: true` lists a role on one line under "Other experience", without its bullet points.
-- `honors` shows at the end, next to "Other experience".
+- `brief: true` shows a role on one line, without its bullet points.
+- `honors` show as chips under the timeline.
 
 **Skills:** each group is a name and a list of plain words, for example
 `{ group: "Tools", items: ["MATLAB", "Linux"] }`.
@@ -89,7 +95,7 @@ Give it a cover with `cover: { src: "assets/projects/<id>/cover.jpg", alt: "…"
 
 **Old links:** Tiger Drywall Repair and SHPE used to have project pages. Those addresses
 (`project.html?id=tiger-drywall`, `project.html?id=shpe-mizzou`) now jump to the matching
-Experience entry, because each one's `id` matches an entry in `experience`.
+timeline entry, because each one's `id` matches an entry in `experience`.
 
 ## What helps with recruiters
 

@@ -9,8 +9,13 @@
    - File paths are relative to the site's root folder,
      e.g. "assets/projects/voice-monitor/breadboard.jpg".
 
-   The home page shows, in this order: intro, About, Projects, Experience,
-   Skills, Contact. The menu at the top links to each one.
+   The home page shows, in this order: intro (with the signal trace),
+   01 Projects, 02 Skills, 03 Experience, 04 About, 05 Contact. The menu at the
+   top links to each one.
+
+   "type" picks a role's color on the Experience timeline: Engineering (cyan),
+   Research (magenta), Venture (green), Work (orange), Leadership (yellow),
+   Community (violet), Education (white).
    ============================================================================= */
 
 window.SITE = {
@@ -32,20 +37,22 @@ window.SITE = {
     status: "Open to engineering internships"   // "" hides the green status light
   },
 
-  // The first screen: status light, name, this one line, then degree, school,
-  // graduation date and location (from "person") and the résumé, email and
-  // LinkedIn buttons.
+  // The first screen: status light, greeting, name, this one line, then degree,
+  // school, graduation date and location (from "person"), the résumé, email and
+  // LinkedIn buttons, and the signal trace.
   hero: {
+    greeting: "Hi, I'm",
     statement: "I build systems."
   },
 
+  // Near the bottom of the page, above Contact.
   about: {
     paragraphs: [
       "I like to build things and feel like Iron Man. Outside of class, I run sales and marketing for [Tiger Drywall Repair](#tiger-drywall), a drywall business I co-founded, and serve as vice president of Mizzou's [SHPE chapter](#shpe-mizzou)."
     ]
   },
 
-  // Shown next to the About text.
+  // The first entry on the Experience timeline.
   education: {
     school: "University of Missouri, Columbia",
     degree: "Bachelor of Science in Electrical Engineering",
@@ -72,6 +79,7 @@ window.SITE = {
     {
       id: "voice-monitor",
       title: "Voice-Controlled Temperature & Humidity Monitor",
+      type: "Engineering",
       when: "Fall 2026",
       role: "Solo build: circuit, firmware and voice interface",
       summary: "A breadboard sensor circuit on an Elegoo Uno that streams live readings to a Linux laptop, where a locally hosted LLM answers spoken questions with real-time values.",
@@ -116,76 +124,86 @@ window.SITE = {
   ],
 
   /* ---------------------------------------------------------------------------
-     EXPERIENCE: shown in this order. id: gives the entry an address, so
-     "#tiger-drywall" links straight to it. more: true lists a role on one line
-     under "Other experience", without its bullet points.
+     EXPERIENCE: a timeline, in groups, shown in the order listed here.
+     id: gives an entry an address, so "#tiger-drywall" links straight to it.
+     brief: true shows a role on one line, without its bullet points.
      ------------------------------------------------------------------------ */
   experience: [
-    {
-      id: "research",
-      role: "Research Assistant",
-      org: "Mizzou Center for Medical Epidemiology & Population Health",
-      when: "Oct 2025 – Present",
-      points: [
-        "Collect high volumes of sensitive, anonymous health data for epidemiological research while following strict data-security and confidentiality protocols",
-        "Use structured communication with diverse participants to keep survey completion rates high"
-      ]
-    },
-    {
-      id: "tiger-drywall",
-      role: "Co-Founder",
-      org: "Tiger Drywall Repair",
-      when: "Sept 2026 – Present",
-      points: [
-        "Co-founded and co-manage a drywall business with a partner, sharing operations and decisions",
-        "Lead sales and client relations, working with customers from first contact to finished job",
-        "Run social media, project photography, and affiliate marketing to attract new clients",
-        "Assist with hands-on drywall patching and repairs on job sites"
-      ]
-    },
-    {
-      id: "shpe-mizzou",
-      role: "Vice President",
-      org: "Society of Hispanic Professional Engineers (SHPE), Mizzou Chapter",
-      when: "Aug 2026 – Present",
-      points: [
-        "Co-lead chapter operations, planning and hosting career and professional-development events",
-        "Direct outreach to grow membership and connect students with industry opportunities",
-        "Help foster an inclusive community (“familia”) for Hispanic and allied engineering students"
-      ]
-    },
-    {
-      role: "Team Member",
-      org: "Panera Bread",
-      when: "Jul 2026 – Present",
-      more: true,
-      points: [
-        "Prepare food to standardized recipes during high-volume rushes, following food-safety rules",
-        "Coordinate with kitchen and front-of-house staff to cut customer wait times at peak hours"
-      ]
-    },
-    {
-      role: "Volunteer Magician",
-      org: "City of Bolivar",
-      when: "Aug 2022 – Apr 2024",
-      more: true,
-      points: [
-        "Performed interactive shows at city events, coordinating with organizers to boost attendance"
-      ]
-    },
-    {
-      role: "Preacher",
-      org: "Bolivar Church of Christ",
-      when: "Jan 2022 – Jan 2024",
-      more: true,
-      points: [
-        "Planned and delivered structured presentations, adapting delivery to audiences of all sizes",
-        "Managed event logistics, including AV/technical setup, scheduling, and live troubleshooting"
-      ]
-    }
+    { group: "Work and research", items: [
+      {
+        id: "panera",
+        role: "Team Member",
+        org: "Panera Bread",
+        when: "Jul 2026 – Present",
+        type: "Work",
+        points: [
+          "Prepare food to standardized recipes during high-volume rushes, following food-safety rules",
+          "Coordinate with kitchen and front-of-house staff to cut customer wait times at peak hours"
+        ]
+      },
+      {
+        id: "tiger-drywall",
+        role: "Co-Founder",
+        org: "Tiger Drywall Repair",
+        when: "Sept 2026 – Present",
+        type: "Venture",
+        points: [
+          "Co-founded and co-manage a drywall business with a partner, sharing operations and decisions",
+          "Lead sales and client relations, working with customers from first contact to finished job",
+          "Run social media, project photography, and affiliate marketing to attract new clients",
+          "Assist with hands-on drywall patching and repairs on job sites"
+        ]
+      },
+      {
+        id: "research",
+        role: "Research Assistant",
+        org: "Mizzou Center for Medical Epidemiology & Population Health",
+        when: "Oct 2025 – Present",
+        type: "Research",
+        points: [
+          "Collect high volumes of sensitive, anonymous health data for epidemiological research while following strict data-security and confidentiality protocols",
+          "Use structured communication with diverse participants to keep survey completion rates high"
+        ]
+      }
+    ]},
+    { group: "Leadership and service", items: [
+      {
+        id: "shpe-mizzou",
+        role: "Vice President",
+        org: "Society of Hispanic Professional Engineers (SHPE), Mizzou Chapter",
+        when: "Aug 2026 – Present",
+        type: "Leadership",
+        points: [
+          "Co-lead chapter operations, planning and hosting career and professional-development events",
+          "Direct outreach to grow membership and connect students with industry opportunities",
+          "Help foster an inclusive community (“familia”) for Hispanic and allied engineering students"
+        ]
+      },
+      {
+        role: "Volunteer Magician",
+        org: "City of Bolivar",
+        when: "Aug 2022 – Apr 2024",
+        type: "Community",
+        brief: true,
+        points: [
+          "Performed interactive shows at city events, coordinating with organizers to boost attendance"
+        ]
+      },
+      {
+        role: "Preacher",
+        org: "Bolivar Church of Christ",
+        when: "Jan 2022 – Jan 2024",
+        type: "Community",
+        brief: true,
+        points: [
+          "Planned and delivered structured presentations, adapting delivery to audiences of all sizes",
+          "Managed event logistics, including AV/technical setup, scheduling, and live troubleshooting"
+        ]
+      }
+    ]}
   ],
 
-  // Shown at the end of Experience.
+  // Shown under the Experience timeline.
   honors: [
     "IEEE member",
     "Missouri Boys State Delegate",
