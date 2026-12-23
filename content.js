@@ -46,10 +46,12 @@ window.SITE = {
   },
 
   // Near the bottom of the page, above Contact.
+  // Near the bottom of the page, above Contact.
   about: {
     paragraphs: [
       "I enjoy learning about and creating things that make me feel like Iron Man. Outside of class, I run [Tiger Drywall Repair](#tiger-drywall), a drywall business I co-founded, and serve as vice president of Mizzou's [SHPE chapter](#shpe-mizzou). In my free time I like to play video games, perform magic tricks, spend time with friends, and read."
-  // The first entry on the Experience timeline.
+    ]
+  },// The first entry on the Experience timeline.
   education: {
     school: "University of Missouri, Columbia",
     degree: "Bachelor of Science in Electrical Engineering",
