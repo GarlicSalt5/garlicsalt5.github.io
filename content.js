@@ -42,16 +42,13 @@ window.SITE = {
   // LinkedIn buttons, and the signal trace.
   hero: {
     greeting: "Hi, I'm",
-    statement: "I build systems."
+    statement: "I like to build things."
   },
 
   // Near the bottom of the page, above Contact.
   about: {
     paragraphs: [
-      "I like to build things and feel like Iron Man. Outside of class, I run sales and marketing for [Tiger Drywall Repair](#tiger-drywall), a drywall business I co-founded, and serve as vice president of Mizzou's [SHPE chapter](#shpe-mizzou)."
-    ]
-  },
-
+      "I enjoy learning about and creating things that make me feel like Iron Man. Outside of class, I run [Tiger Drywall Repair](#tiger-drywall), a drywall business I co-founded, and serve as vice president of Mizzou's [SHPE chapter](#shpe-mizzou). In my free time I like to play video games, perform magic tricks, spend time with friends, and read."
   // The first entry on the Experience timeline.
   education: {
     school: "University of Missouri, Columbia",
@@ -218,7 +215,7 @@ window.SITE = {
   ],
 
   contact: {
-    lead: "I'm looking for internship opportunities and collaborative projects. Whether you have a question or just want to talk, my inbox is always open."
+    lead: "I'm looking for internship opportunities and collaborative projects. Whether you have a question or just want to talk, my inbox is always open :)"
   },
 
   site: {
